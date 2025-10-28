@@ -1,5 +1,14 @@
-import { Controller, Get, Param, Post, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Inject,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { BOOKS_REPO, type BooksRepo } from './tokens';
+import { JwtAuthGuard } from 'src/auth/auth.guard';
 @Controller('books')
 export class BooksController {
   constructor(@Inject(BOOKS_REPO) private readonly repo: BooksRepo) {}
@@ -9,9 +18,13 @@ export class BooksController {
     return this.repo.create(id, title);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
-  all() {
-    return this.repo.findAll();
+  all(@Request() req) {
+    return {
+      user: req.user, // comes from validate() on the strategy
+      books: this.repo.findAll(),
+    };
   }
 
   @Get(':id')
